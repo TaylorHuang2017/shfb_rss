@@ -1,0 +1,46 @@
+name: Build & Publish RSS
+
+on:
+  schedule:
+    # 北京时间 10:00 / 21:00 = UTC 02:00 / 13:00
+    - cron: "0 2 * * *"
+    - cron: "0 13 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AUTHOR_MID: "5022388"
+      RETENTION_DAYS: "7"
+      AZURE_STORAGE_CONNECTION_STRING: ${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}
+      AZURE_STORAGE_CONTAINER: ${{ vars.AZURE_STORAGE_CONTAINER || 'rss' }}
+      AZURE_BLOB_NAME: ${{ vars.AZURE_BLOB_NAME || 'tencent-author-5022388.xml' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run crawler & publish RSS
+        run: python -m src.main
+
+      - name: Upload feed artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feed
+          path: output/feed.xml
+          if-no-files-found: ignore
