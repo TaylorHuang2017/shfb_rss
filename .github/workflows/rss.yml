@@ -2,8 +2,9 @@ name: Build & Publish RSS
 
 on:
   schedule:
-    # 北京时间 10:00 / 21:00 = UTC 02:00 / 13:00
+    # 北京时间 10:00 / 16:00 / 21:00 = UTC 02:00 / 08:00 / 13:00
     - cron: "0 2 * * *"
+    - cron: "0 8 * * *"
     - cron: "0 13 * * *"
   workflow_dispatch: {}
 
